@@ -7,7 +7,6 @@ git clone https://github.com/MaciejCzeszko/AWS-CICD-PyClicker-Infra
 cd /root/AWS-CICD-PyClicker-Infra
 pip3 install -r requirements.txt
 
-export DATABASE_URL="postgresql+psycopg2://${db_username}:${db_password}@${db_endpoint}:5432"
-
+export DATABASE_URL="postgresql+psycopg2://${db_username}:${db_password}@terraform-20261128205226048200000003.cktagwyiokd8.us-east-1.rds.amazonaws.com:5432/pyclicker"
 alembic upgrade head
-uvicorn app.main:app --host 0.0.0.0 --port 8000
+nohup uvicorn app.main:app --host 0.0.0.0 --port 8000 > /var/log/app.log 2>&1 &
