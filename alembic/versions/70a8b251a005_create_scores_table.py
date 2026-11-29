@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """create scores table
 
 Revision ID: 70a8b251a005
@@ -10,8 +12,6 @@ from collections.abc import Sequence
 import sqlalchemy as sa
 
 from alembic import op
-
-from __future__ import annotations
 
 # revision identifiers, used by Alembic.
 revision: str = '70a8b251a005'
