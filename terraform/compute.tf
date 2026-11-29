@@ -8,7 +8,7 @@ resource "aws_instance" "pyclicker-app" {
     db_endpoint = aws_db_instance.RDS-instance.address
     db_username = var.db_username
     db_password = var.db_password
-    db_name     = aws_db_instance.main.db_name
+    db_name     = aws_db_instance.RDS-instance.db_name
   })
   user_data_replace_on_change = true
 
