@@ -4,9 +4,10 @@ from logging.config import fileConfig
 from sqlalchemy import engine_from_config, pool
 
 from alembic import context
-from app.models import Base
 
 # Load .env file to set environment variables (e.g., DATABASE_URL)
+# Must be done BEFORE importing app.models, because database.py
+# reads os.environ["DATABASE_URL"] on import.
 try:
     from dotenv import load_dotenv
     load_dotenv()
@@ -18,6 +19,8 @@ except ImportError:
 config = context.config
 
 config.set_main_option("sqlalchemy.url", os.environ["DATABASE_URL"])
+
+from app.models import Base
 
 # Interpret the config file for Python logging.
 # This line sets up loggers basically.
