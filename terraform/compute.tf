@@ -4,11 +4,13 @@ resource "aws_instance" "pyclicker-app" {
   key_name               = "pyclicker"
   subnet_id              = aws_subnet.public_a.id
   vpc_security_group_ids = [aws_security_group.pyclicker-ec2-sg.id]
-  user_data = base64encode(templatefile("userdata.sh.tftpl", {
+  user_data = templatefile("userdata.sh.tpl", {
     db_endpoint = aws_db_instance.RDS-instance.address
     db_username = var.db_username
     db_password = var.db_password
-  }))
+    db_name     = aws_db_instance.main.db_name
+  })
+  user_data_replace_on_change = true
 
   tags = {
     Name      = "pyclicker-app"
