@@ -23,5 +23,4 @@ deploy:
     - if: '$CI_COMMIT_BRANCH == "main"'
   needs: ["test_only"]
   script:
-    - INSTANCE_ID=$(aws ec2 describe-instances --filters "Name=tag:Name,Values=pyclicker-app" "Name=instance-state-name,Values=running" --query "Reservations[0].Instances[0].InstanceId" --output text)
-    - echo "Target instance: $INSTANCE_ID"
+    - echo "hello"
