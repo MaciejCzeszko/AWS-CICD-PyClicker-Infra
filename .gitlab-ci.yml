@@ -23,6 +23,16 @@ deploy:
     - if: '$CI_COMMIT_BRANCH == "main"'
   needs: ["test_only"]
   script:
-    - 'echo "hello"'
-    - INSTANCE_ID=$(aws ec2 describe-instances --filters "Name=tag:Name,Values=pyclicker-app" "Name=instance-state-name,Values=running" --query "Reservations[0].Instances[0].InstanceId" --output text)
-    - echo "Target instance: $INSTANCE_ID"
+    - 'set -e'
+    - 'echo "Starting deploy on $INSTANCE_ID"'
+    - 'cat > /tmp/deploy_script.sh << 'SCRIPT'\''
+      'set -e'
+      'cd /opt/pyclicker'
+      'git fetch origin'
+      'git reset --hard origin/main'
+      'pip3 install -r requirements.txt'
+      'alembic upgrade head'
+      'systemctl restart pyclicker'
+      'SCRIPT'
+    - 'chmod +x /tmp/deploy_script.sh'
+    - '/tmp/deploy_script.sh'
