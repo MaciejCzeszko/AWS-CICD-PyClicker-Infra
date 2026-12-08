@@ -4,6 +4,7 @@ resource "aws_instance" "pyclicker-app" {
   key_name               = "pyclicker"
   subnet_id              = aws_subnet.public_a.id
   vpc_security_group_ids = [aws_security_group.pyclicker-ec2-sg.id]
+  iam_instance_profile   = aws_iam_instance_profile.ec2_ssm.name
   user_data = templatefile("userdata.sh.tpl", {
     db_endpoint = aws_db_instance.RDS-instance.address
     db_username = var.db_username
