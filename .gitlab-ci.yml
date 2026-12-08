@@ -8,9 +8,10 @@ variables:
 
 # -------- Stage 1: tests --------
 test:
+  image: python:3.11-slim
   stage: test
   script:
-    - python3 -m venv .venv
+    - python -m venv .venv
     - .venv/bin/pip install --upgrade pip
     - .venv/bin/pip install -r requirements.txt pytest httpx
     - .venv/bin/python -m pytest --junitxml=pytest.xml
@@ -23,6 +24,9 @@ test:
 
 # -------- Stage 2: deploy over SSM --------
 deploy:
+  image:
+    name: amazon/aws-cli:latest
+    entrypoint: [""]
   stage: deploy
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
