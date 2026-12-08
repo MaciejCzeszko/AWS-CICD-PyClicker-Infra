@@ -5,6 +5,7 @@ stages:
 variables:
   AWS_DEFAULT_REGION: "us-east-1"
   PYTHONUNBUFFERED: "1"
+  # CI/CD pipeline for PyClicker learning project
 
 # -------- Stage 1: tests --------
 test:
