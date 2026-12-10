@@ -19,21 +19,42 @@ test_only:
 deploy:
   stage: deploy
   image:
-    name: amazon/aws-cli:latest
+    name: amazon/aws-cli:2.17.0
     entrypoint: [""]
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
   needs: ["test_only"]
+  resource_group: production
   script:
-    - INSTANCE_ID=$(aws ec2 describe-instances --filters "Name=tag:Name,Values=pyclicker-app" "Name=instance-state-name,Values=running" --query "Reservations[0].Instances[0].InstanceId" --output text)
-    - 'echo "Target instance: $INSTANCE_ID"'
-    - echo "set -e
-      set -a; source /etc/pyclicker.env; set +a
-      cd /opt/pyclicker
-      git fetch origin
-      git reset --hard origin/main
-      pip3 install -r requirements.txt
-      alembic upgrade head
-      systemctl restart pyclicker" > deploy_script.sh
-    - chmod +x deploy_script.sh
-    - ./deploy_script.sh
+    - |
+      INSTANCE_ID=$(aws ec2 describe-instances \
+        --filters "Name=tag:Name,Values=pyclicker-app" "Name=instance-state-name,Values=running" \
+        --query "Reservations[0].Instances[0].InstanceId" --output text)
+      if [ -z "$INSTANCE_ID" ] || [ "$INSTANCE_ID" = "None" ]; then
+        echo "No running pyclicker-app instance found"; exit 1
+      fi
+      echo "Target instance: $INSTANCE_ID"
+    - |
+      cat > params.json <<'EOF'
+      {"commands": [
+        "set -e",
+        "set -a; source /etc/pyclicker.env; set +a",
+        "cd /opt/pyclicker",
+        "git fetch origin",
+        "git reset --hard origin/main",
+        "pip3 install -r requirements.txt",
+        "alembic upgrade head",
+        "systemctl restart pyclicker"
+      ]}
+      EOF
+    - |
+      CMD_ID=$(aws ssm send-command \
+        --instance-ids "$INSTANCE_ID" \
+        --document-name "AWS-RunShellScript" \
+        --parameters file://params.json \
+        --query "Command.CommandId" --output text)
+      STATUS=0
+      aws ssm wait command-executed --command-id "$CMD_ID" --instance-id "$INSTANCE_ID" || STATUS=$?
+      aws ssm get-command-invocation --command-id "$CMD_ID" --instance-id "$INSTANCE_ID" \
+        --query "[Status, StandardOutputContent, StandardErrorContent]" --output text
+      exit $STATUS
