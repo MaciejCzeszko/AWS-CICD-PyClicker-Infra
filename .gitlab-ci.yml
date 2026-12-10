@@ -2,7 +2,7 @@ stages:
   - test
   - deploy
 
-test_only:
+test:
   stage: test
   image: python:3.11-slim
   script:
@@ -23,7 +23,7 @@ deploy:
     entrypoint: [""]
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
-  needs: ["test_only"]
+  needs: ["test"]
   resource_group: production
   script:
     - |
